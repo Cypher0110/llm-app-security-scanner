@@ -1,0 +1,22 @@
+name: aiscan
+description: Find security problems in Python apps that use language models
+inputs:
+  path:
+    description: File or folder to scan
+    default: "."
+  fail-on:
+    description: Lowest severity that fails the run (low, medium, high or never)
+    default: high
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install "$GITHUB_ACTION_PATH"
+    - shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: aiscan "$SCAN_PATH" --fail-on "$FAIL_ON"
